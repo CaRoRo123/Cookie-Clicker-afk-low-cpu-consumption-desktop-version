@@ -61,7 +61,7 @@ for escala in ESCALAS:
 #for the threads
 activo = False
 ejecutando = True
-dorada_encontrada = None  
+dorada_encontrada = None
 lock = threading.Lock()
 
 def hilo_busqueda():
