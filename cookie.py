@@ -12,18 +12,18 @@ try:
 except Exception:
     ctypes.windll.user32.SetProcessDPIAware()
 
-# Coordenadas del centro de la galleta principal (ajústalas a tu pantalla).
+# Center coordinates of the main cookie (adjust these for your display).
 GALLETA_X, GALLETA_Y = 2201, 465
 
-# Esquinas superior izquierda e inferior derecha del área de búsqueda.
+# Top-left and bottom-right corners of the golden-cookie search area.
 X1, Y1 = 1928, 31
 X2, Y2 = 3506, 1035
 region = {"left": X1, "top": Y1, "width": X2 - X1, "height": Y2 - Y1}
 
-# Configuración
-INTERVALO_CLIC = 0.01       # 0.01s this is highand acording to your pc could be better in the range of 15ms
-INTERVALO_BUSQUEDA = 0.8    # Every 0.8 serchs for a golden cookie
-UMBRAL = 0.40               # how similar to the png lower it in case that it doesnt finds it
+# Configuration
+INTERVALO_CLIC = 0.01       # Short click interval; adjust it for your computer if needed.
+INTERVALO_BUSQUEDA = 0.8    # Search for a golden cookie every 0.8 seconds.
+UMBRAL = 0.40               # Lower this if the template is not detected; too low may cause false positives.
 ESCALAS = [0.6, 0.75, 0.9, 1.0, 1.15, 1.3]
 
 user32 = ctypes.windll.user32
@@ -41,7 +41,7 @@ def click_en(x, y):
 RUTA_GALLETA = Path(__file__).resolve().with_name("galleta.png")
 plantilla_raw = cv2.imread(str(RUTA_GALLETA), cv2.IMREAD_UNCHANGED)
 if plantilla_raw is None:
-    raise FileNotFoundError(f"No se pudo encontrar la imagen de referencia: {RUTA_GALLETA}")
+    raise FileNotFoundError(f"Could not find the reference image: {RUTA_GALLETA}")
 
 plantilla_bgr = plantilla_raw[:, :, :3] if (len(plantilla_raw.shape) == 3 and plantilla_raw.shape[2] == 4) else plantilla_raw
 h_orig, w_orig = plantilla_bgr.shape[:2]
@@ -58,7 +58,7 @@ for escala in ESCALAS:
     msk = cv2.resize(mascara_base, (nw, nh), interpolation=cv2.INTER_NEAREST)
     plantillas_preparadas.append((nw, nh, tpl, msk))
 
-#for the threads
+# Shared state for the search thread.
 activo = False
 ejecutando = True
 dorada_encontrada = None
@@ -102,20 +102,20 @@ def hilo_busqueda():
 t = threading.Thread(target=hilo_busqueda, daemon=True)
 t.start()
 
-print("Ready. F6: ACTIVATE/PAUSE | ESC: CLOSE\n")
+print("Ready. F6: START/PAUSE | ESC: EXIT\n")
 
-# CLICS IN LOOP
+# Main click loop.
 f6_anterior = False
 while ejecutando:
     if user32.GetAsyncKeyState(VK_ESCAPE) & 0x8000:
         ejecutando = False
-        print("\nPrograma cerrado.")
+        print("\nProgram closed.")
         break
 
     f6_pulsada = bool(user32.GetAsyncKeyState(VK_F6) & 0x8000)
     if f6_pulsada and not f6_anterior:
         activo = not activo
-        print(f"\nEstado: {'ACTIVADO' if activo else 'PAUSADO'}")
+        print(f"\nStatus: {'ACTIVE' if activo else 'PAUSED'}")
     f6_anterior = f6_pulsada
 
     if not activo:
@@ -130,7 +130,7 @@ while ejecutando:
 
     if objetivo is not None:
         dx, dy, sim = objetivo
-        print(f"¡Galleta dorada! ({sim:.2f}) -> Clic en ({dx}, {dy})")
+        print(f"Golden cookie found! ({sim:.2f}) -> Clicking at ({dx}, {dy})")
         click_en(dx, dy)
         time.sleep(0.03)
     else:

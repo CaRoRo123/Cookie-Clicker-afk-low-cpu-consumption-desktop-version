@@ -4,11 +4,11 @@
 int main(void) {
     POINT posicion;
 
-    printf("Mueve el cursor para ver sus coordenadas. Pulsa Ctrl+C para salir.\n\n");
+    printf("Move the cursor to see its coordinates. Press Ctrl+C to exit.\n\n");
 
     for (;;) {
         if (GetCursorPos(&posicion)) {
-            printf("\rCoordenadas actuales -> X: %ld  Y: %ld   ",
+            printf("\rCurrent coordinates -> X: %ld  Y: %ld   ",
                    (long)posicion.x, (long)posicion.y);
             fflush(stdout);
         }

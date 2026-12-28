@@ -1,25 +1,25 @@
-# Cookie Clicker AFK (escritorio)
+# Cookie Clicker AFK (Desktop)
 
-Pequeño automatizador para Cookie Clicker en Windows. Hace clic repetidamente en la galleta principal y busca una galleta dorada en una zona de la pantalla mediante una plantilla de imagen. **F6** activa o pausa el automatizador; **Esc** lo cierra.
+A lightweight Cookie Clicker automation script for Windows. It repeatedly clicks the main cookie and searches a selected screen area for a golden cookie using an image template. Press **F6** to start or pause automation, and **Esc** to exit.
 
-> Úsalo con el juego abierto en tu propio escritorio. Las coordenadas y la imagen dependen de tu resolución, escala de pantalla, posición de ventanas y aspecto del juego; tendrás que calibrarlas para tu equipo.
+> Use it with the game open on your own desktop. Coordinates and image matching depend on your display resolution, scaling, window layout, and the game's appearance, so calibrate them for your setup.
 
-## Archivos
+## Files
 
-- `cookie.py`: automatizador y valores que debes calibrar.
-- `galleta.png`: imagen de referencia usada para reconocer la galleta dorada.
-- `coordenadas.c`: utilidad opcional en C que muestra la posición actual del cursor.
-- `requirements.txt`: dependencias de Python.
+- `cookie.py`: the automation script and settings to calibrate.
+- `galleta.png`: reference image used to find the golden cookie.
+- `coordenadas.c`: optional C utility that displays the current cursor position.
+- `requirements.txt`: Python dependencies.
 
-## Requisitos
+## Requirements
 
-- Windows 10/11.
-- Python 3.10 o posterior.
-- Para compilar la utilidad opcional: GCC (por ejemplo, MinGW-w64) o Visual Studio Build Tools.
+- Windows 10 or 11.
+- Python 3.10 or later.
+- To build the optional utility: GCC (such as MinGW-w64) or Visual Studio Build Tools.
 
-## Instalación
+## Installation
 
-Abre PowerShell en esta carpeta y ejecuta:
+Open PowerShell in this folder and run:
 
 ```powershell
 py -m venv .venv
@@ -27,58 +27,58 @@ py -m venv .venv
 py -m pip install -r requirements.txt
 ```
 
-Si PowerShell bloquea la activación del entorno, puedes instalar las dependencias sin activarlo:
+If PowerShell blocks environment activation, install the dependencies without activating it:
 
 ```powershell
 py -m pip install -r requirements.txt
 ```
 
-## Calibrar las coordenadas
+## Calibrate the coordinates
 
-1. Abre Cookie Clicker y coloca la ventana y el juego como los dejarás al usar el automatizador.
-2. Compila y ejecuta `coordenadas.c` (pasos abajo). Pon el cursor sobre el centro de la galleta principal y apunta sus coordenadas **X, Y**.
-3. Pon el cursor en las esquinas superior izquierda e inferior derecha del área donde puede aparecer la galleta dorada. Apunta ambas posiciones.
-4. Abre `cookie.py` y actualiza `GALLETA_X`, `GALLETA_Y`, `X1`, `Y1`, `X2` y `Y2` con esos valores. Las coordenadas son píxeles de pantalla, con el origen `(0, 0)` en la esquina superior izquierda.
-5. Si la detección no encuentra la galleta dorada, revisa que `galleta.png` corresponda a su aspecto actual y que la región incluya el área de aparición. Puedes ajustar `UMBRAL` con cuidado: bajarlo puede producir falsos positivos; subirlo puede omitir coincidencias.
+1. Open Cookie Clicker and arrange the game window as you plan to use it.
+2. Build and run `coordenadas.c` (see below). Place the cursor over the center of the main cookie and note its **X, Y** coordinates.
+3. Place the cursor at the top-left and bottom-right corners of the area where a golden cookie can appear. Note both positions.
+4. Open `cookie.py` and update `GALLETA_X`, `GALLETA_Y`, `X1`, `Y1`, `X2`, and `Y2`. Coordinates are screen pixels, with `(0, 0)` at the top-left corner.
+5. If the golden cookie is not detected, check that `galleta.png` matches its current appearance and that the search region includes its spawn area. Adjust `UMBRAL` gradually: lowering it can cause false positives, while raising it can miss matches.
 
-El script trae coordenadas de ejemplo de una configuración de dos monitores. No se garantiza que funcionen en tu pantalla. La región se define con `X1`, `Y1`, `X2`, `Y2` como esquinas, no como ancho y alto.
+The script currently has example coordinates from a dual-monitor setup. They may not work on your display. `X1`, `Y1`, `X2`, and `Y2` describe the region's corners, not its width and height.
 
-## Ejecutar
+## Run
 
 ```powershell
 py cookie.py
 ```
 
-- **F6**: activar o pausar. El estado aparece en la consola.
-- **Esc**: cerrar el programa.
+- **F6**: start or pause; the current state is printed in the console.
+- **Esc**: close the program.
 
-Deja la consola abierta mientras lo usas. El juego debe permanecer visible en la región configurada. El intervalo de clic y búsqueda, el umbral y las escalas de imagen se pueden ajustar en la sección `Configuración` de `cookie.py`.
+Keep the console open while the script runs. The game must remain visible in the configured region. You can adjust the click interval, search interval, matching threshold, and image scales in the `Configuration` section of `cookie.py`.
 
-## Utilidad de coordenadas en C (opcional)
+## C coordinate utility (optional)
 
-Con GCC/MinGW-w64:
+With GCC/MinGW-w64:
 
 ```powershell
 gcc coordenadas.c -o coordenadas.exe
 .\coordenadas.exe
 ```
 
-Con el Developer Command Prompt de Visual Studio:
+With the Visual Studio Developer Command Prompt:
 
 ```bat
 cl /W4 coordenadas.c user32.lib
 coordenadas.exe
 ```
 
-Mueve el cursor para leer X e Y. Pulsa **Ctrl+C** para salir. No hace falta compilar esta utilidad para ejecutar `cookie.py`.
+Move the cursor to read its X and Y coordinates. Press **Ctrl+C** to exit. You do not need to build this utility to run `cookie.py`.
 
-## Solución de problemas
+## Troubleshooting
 
-- **No se encuentra `galleta.png`:** conserva el PNG junto a `cookie.py`.
-- **Hace clic fuera de la galleta:** vuelve a medir el centro con la utilidad C y comprueba la escala de pantalla de Windows.
-- **No detecta la galleta dorada:** comprueba la región y actualiza la plantilla con una captura compatible; ajusta `UMBRAL` gradualmente.
-- **No responde F6:** deja activa la consola y asegúrate de que el script sigue ejecutándose.
+- **`galleta.png` cannot be found:** keep the PNG next to `cookie.py`.
+- **Clicks miss the cookie:** measure the center again with the C utility and check your Windows display scaling.
+- **The golden cookie is not detected:** check the search region and update the template with a matching screenshot; adjust `UMBRAL` gradually.
+- **F6 does not respond:** keep the console focused and make sure the script is still running.
 
-## Dependencias
+## Dependencies
 
-OpenCV para Python, MSS y NumPy. Consulta `requirements.txt`.
+OpenCV for Python, MSS, and NumPy. See `requirements.txt`.
